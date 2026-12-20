@@ -217,6 +217,14 @@ func loadConfigWith(resolve bool) (*config.RunConfig, error) {
 		// nothing to check the runner against here; the worker resolves it
 		return cfg, nil
 	}
+	// Validate fills defaults from the runner spec, including the export
+	// region when the config left it empty. When the config is sent by name
+	// the local spec is only a stand-in for the worker's, so what it filled
+	// in must not travel: the worker derives those values from its own spec.
+	var exportRegion string
+	if cfg.Export.S3 != nil {
+		exportRegion = cfg.Export.S3.Region
+	}
 	if err := cfg.Validate(); err != nil {
 		return nil, err
 	}
@@ -227,6 +235,9 @@ func loadConfigWith(resolve bool) (*config.RunConfig, error) {
 		// checked against the local copy of the spec; send the reference so
 		// the worker's own copy is what runs
 		cfg.Runner = config.RunnerSpec{Name: byName}
+		if cfg.Export.S3 != nil {
+			cfg.Export.S3.Region = exportRegion
+		}
 	}
 	return cfg, nil
 }
