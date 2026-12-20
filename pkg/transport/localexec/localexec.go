@@ -30,7 +30,7 @@ func New(dir string) (*Transport, error) {
 	if dir == "" {
 		return nil, errors.New("localexec: working directory is not set")
 	}
-	if err := os.MkdirAll(dir, 0o750); err != nil {
+	if err := os.MkdirAll(dir, 0o755); err != nil { //nolint:gosec // the work dir is read by containers running as other users
 		return nil, err
 	}
 	return &Transport{dir: dir}, nil
@@ -52,7 +52,7 @@ func (t *Transport) resolve(p string) string {
 // Run implements transport.Transport.
 func (t *Transport) Run(ctx context.Context, cmd transport.Command) (transport.Result, error) {
 	workDir := t.resolve(cmd.WorkDir)
-	if err := os.MkdirAll(workDir, 0o750); err != nil {
+	if err := os.MkdirAll(workDir, 0o755); err != nil { //nolint:gosec // same: step work dirs are bind-mounted into containers
 		return transport.Result{}, err
 	}
 
@@ -105,7 +105,7 @@ func (t *Transport) Run(ctx context.Context, cmd transport.Command) (transport.R
 // Upload implements transport.Transport.
 func (t *Transport) Upload(_ context.Context, path string, r io.Reader, mode fs.FileMode) error {
 	dst := t.resolve(path)
-	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil { //nolint:gosec // inputs land under the work dir, same readers
 		return err
 	}
 	if mode == 0 {

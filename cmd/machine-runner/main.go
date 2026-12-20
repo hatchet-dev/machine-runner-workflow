@@ -525,7 +525,7 @@ func versionCmd() *cobra.Command {
 		Use:   "version",
 		Short: "Print the version this binary was built from",
 		Run: func(cmd *cobra.Command, args []string) {
-			fmt.Fprintln(cmd.OutOrStdout(), Version)
+			_, _ = fmt.Fprintln(cmd.OutOrStdout(), Version)
 		},
 	}
 }

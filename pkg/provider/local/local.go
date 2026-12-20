@@ -52,7 +52,7 @@ func New(root string, opts ...Option) (*Provider, error) {
 	if root == "" {
 		return nil, errors.New("local provider: root directory is required")
 	}
-	if err := os.MkdirAll(root, 0o755); err != nil {
+	if err := os.MkdirAll(root, 0o750); err != nil {
 		return nil, err
 	}
 	p := &Provider{root: root, now: time.Now}
@@ -81,7 +81,7 @@ func (p *Provider) Provision(ctx context.Context, req provider.ProvisionRequest)
 	now := p.now()
 	id := "local-" + uuid.NewString()[:8]
 	dir := filepath.Join(p.root, id)
-	if err := os.MkdirAll(filepath.Join(dir, "work"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(dir, "work"), 0o750); err != nil {
 		return nil, err
 	}
 	inst := &provider.Instance{

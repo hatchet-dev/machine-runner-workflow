@@ -1,0 +1,36 @@
+# Approves and enables auto-merge for Dependabot pull requests that bump a
+# patch or minor version (and any GitHub Actions or Docker base image
+# update). Major Go module bumps are left for a human. Auto-merge only
+# completes once the required status checks (CI) pass, so this needs
+# "Allow auto-merge" in the repository settings and a ruleset on main that
+# requires the CI jobs; see README "Dependencies".
+name: dependabot-auto-merge
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Approve and enable auto-merge
+        if: >-
+          steps.meta.outputs.package-ecosystem != 'go_modules' ||
+          steps.meta.outputs.update-type == 'version-update:semver-patch' ||
+          steps.meta.outputs.update-type == 'version-update:semver-minor'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.html_url }}
+        run: |
+          gh pr review --approve "$PR"
+          gh pr merge --auto --squash "$PR"

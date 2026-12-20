@@ -100,7 +100,7 @@ func Build(ctx context.Context, opts Options) (*runner.Runner, *Fakes, error) {
 		fakes.EC2.ReadyAfter = opts.MockReadyAfter
 		exporters = exporterFactory(fakes.S3.Factory())
 		mockDir := filepath.Join(stateDir, "ec2-mock")
-		if err := os.MkdirAll(mockDir, 0o755); err != nil {
+		if err := os.MkdirAll(mockDir, 0o750); err != nil {
 			return nil, nil, err
 		}
 		providers[config.ProviderEC2] = ec2.New(fakes.EC2.Factory(), []string{"mock-region"},

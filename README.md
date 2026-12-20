@@ -707,6 +707,20 @@ instance that dies mid-run, provisioning failure, cleanup decisions) against
 the EC2, SSM and S3 fakes with in-process boots. There is no test for the
 Hatchet declarations themselves; run them against a local Hatchet as above.
 
+## Dependencies
+
+Dependabot opens weekly pull requests for Go modules (AWS SDK modules
+grouped, other minor and patch bumps grouped, majors separate), GitHub
+Actions and the Docker base images (`.github/dependabot.yml`). The
+`dependabot-auto-merge` workflow approves and enables auto-merge for patch
+and minor bumps; auto-merge completes only after the required CI checks
+pass. For that to work the repository needs, under Settings: "Allow
+auto-merge" (General), a ruleset or branch protection on `main` that
+requires the `vet, test, govulncheck`, `golangci-lint` and `docker build`
+checks, Dependabot security updates (Code security), and "Allow GitHub
+Actions to create and approve pull requests" (Actions, Workflow
+permissions).
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
