@@ -1,0 +1,45 @@
+# Builds the machine-runner binary for the two platforms instances run on and
+# publishes them as raw (unarchived) release assets, so a worker's --agent-url
+# can point straight at
+#   https://github.com/hatchet-dev/machine-runner-workflow/releases/download/<tag>/machine-runner-{os}-{arch}
+# The worker image is built and pushed by .github/workflows/release.yml.
+version: 2
+
+project_name: machine-runner
+
+builds:
+  - id: machine-runner
+    main: ./cmd/machine-runner
+    binary: machine-runner-{{ .Os }}-{{ .Arch }}
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+    goarch:
+      - amd64
+      - arm64
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w
+
+archives:
+  - id: raw
+    formats: ["binary"]
+    name_template: "{{ .Binary }}"
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+changelog:
+  use: github
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^chore:"
+
+release:
+  draft: false
+  prerelease: auto

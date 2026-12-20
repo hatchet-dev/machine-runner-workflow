@@ -1,0 +1,28 @@
+{
+  "name": "mock-ec2-smoke",
+  "runner": {
+    "name": "mock-i4i-metal",
+    "provider": "ec2",
+    "retention": "1h",
+    "labels": { "tier": "mock" },
+    "ec2": {
+      "region": "mock-region",
+      "instanceType": "i4i.metal",
+      "iamInstanceProfile": "machine-runner",
+      "disks": [{ "device": "/dev/nvme1n1", "mountPath": "/mnt/nvme" }]
+    },
+    "bootstrap": [
+      { "name": "tools", "run": "echo \"bootstrapping $(hostname) in $MACHINE_RUNNER_WORKDIR\"" }
+    ]
+  },
+  "steps": [
+    {
+      "name": "bench",
+      "env": { "RATE": "100" },
+      "run": "mkdir -p results\necho \"running at $RATE/s\"\nprintf '{\"rate\": %s, \"p50_ms\": 7.4, \"p99_ms\": 21.2}\\n' \"$RATE\" > results/report.json"
+    },
+    { "name": "summary", "run": "wc -c results/report.json > results/summary.txt" }
+  ],
+  "artifacts": ["results/*"],
+  "export": { "kind": "s3", "s3": { "bucket": "mock-results", "prefix": "machine-runner" } }
+}

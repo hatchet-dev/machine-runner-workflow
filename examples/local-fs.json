@@ -1,0 +1,9 @@
+{
+  "name": "local-smoke",
+  "runner": { "name": "laptop", "provider": "local", "retention": "30m" },
+  "steps": [
+    { "name": "work", "run": "mkdir -p out && date -u > out/when.txt && uname -a > out/where.txt" }
+  ],
+  "artifacts": ["out/*.txt"],
+  "export": { "kind": "fs", "fs": { "dir": ".machine-runner/exports" } }
+}

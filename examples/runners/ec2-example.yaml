@@ -1,0 +1,35 @@
+# An example runner spec. Runner specs are the operator's, not this
+# library's: they say which machine shapes a worker may launch, in which
+# account, and what every machine needs before a run's own steps start.
+# Keep yours in your deployment repository and start the worker with
+# --runners-dir pointing at them; this file only shows the shape
+# (schema: config.RunnerSpec in pkg/config/runner.go).
+#
+# Everything benchmark-specific (compilers, task runners, kernel settings a
+# particular database wants, cloning a repository) belongs in the run
+# config's steps, where the caller controls it, not here.
+name: ec2-example
+description: an x86 instance with Docker and its local NVMe mounted
+provider: ec2
+retention: 2h
+labels:
+  tier: example
+ec2:
+  region: us-east-1
+  instanceType: i4i.xlarge
+  iamInstanceProfile: machine-runner
+  rootVolumeGiB: 50
+  disks:
+    - device: /dev/nvme1n1
+      mountPath: /mnt/nvme
+readyTimeout: 15m
+bootstrap:
+  - name: docker
+    timeout: 15m
+    run: |
+      if ! command -v docker >/dev/null; then
+        install -m 0755 -d /etc/docker
+        echo '{"data-root": "/mnt/nvme/docker"}' > /etc/docker/daemon.json
+        curl -fsSL https://get.docker.com | sh
+      fi
+      docker info --format '{{.DockerRootDir}}'

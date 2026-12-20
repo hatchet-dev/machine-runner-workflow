@@ -1,0 +1,11 @@
+# Runs on this machine: an "instance" is a directory under the worker's
+# state dir and steps execute here with the worker's own privileges. Only
+# for `machine-runner local` and for workers started with --allow-local (or
+# --mock-aws); a production worker refuses this provider so a run can never
+# execute on the worker itself.
+name: local
+description: This machine, for testing the workflow without a cloud account
+provider: local
+retention: 3h
+labels:
+  tier: local

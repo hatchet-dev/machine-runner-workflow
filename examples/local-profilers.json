@@ -1,0 +1,61 @@
+{
+  "name": "local-profilers",
+  "runner": {
+    "name": "laptop",
+    "provider": "local",
+    "retention": "30m"
+  },
+  "steps": [
+    {
+      "name": "warm",
+      "run": "sleep 2; echo warm"
+    },
+    {
+      "name": "bench",
+      "run": "sleep 12; echo bench done > results.txt"
+    }
+  ],
+  "artifacts": [
+    "results.txt"
+  ],
+  "metrics": {
+    "interval": "1s"
+  },
+  "profilers": [
+    {
+      "tool": "pprof",
+      "config": {
+        "url": "http://127.0.0.1:6061",
+        "interval": "5s",
+        "cpuSeconds": 2
+      }
+    },
+    {
+      "tool": "pprof",
+      "steps": [
+        "bench"
+      ],
+      "config": {
+        "url": "http://127.0.0.1:6061",
+        "interval": "5s",
+        "cpuSeconds": 2,
+        "profiles": [
+          "goroutine",
+          "heap"
+        ]
+      }
+    },
+    {
+      "tool": "procstats",
+      "config": {
+        "interval": "1s"
+      }
+    }
+  ],
+  "export": {
+    "kind": "fs",
+    "fs": {
+      "dir": "tmp/local-exports"
+    }
+  }
+}

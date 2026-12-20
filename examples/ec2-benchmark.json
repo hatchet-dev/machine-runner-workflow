@@ -1,0 +1,27 @@
+{
+  "name": "example-benchmark",
+  "runner": { "name": "ec2-example" },
+  "timeout": "2h",
+  "env": { "RATE": "100" },
+  "steps": [
+    {
+      "name": "source",
+      "run": "rm -rf bench && git clone --depth 1 https://github.com/hatchet-dev/hatchet.git bench\nchmod -R a+rX bench"
+    },
+    {
+      "name": "build",
+      "timeout": "15m",
+      "workDir": "bench",
+      "run": "export PATH=/usr/local/go/bin:$PATH HOME=${HOME:-/root}\ngo build -o /tmp/hatchet-lite ./cmd/hatchet-lite\n/tmp/hatchet-lite --help >/dev/null"
+    },
+    {
+      "name": "bench",
+      "workDir": "bench",
+      "run": "mkdir -p ../results\necho \"benchmarking at $RATE/s on $(nproc) cores\" | tee ../results/report.txt\nnproc > ../results/cores.txt"
+    }
+  ],
+  "artifacts": ["results/*"],
+  "metrics": { "interval": "5s" },
+  "export": { "kind": "s3", "s3": { "bucket": "<bucket>", "prefix": "machine-runner" } },
+  "metadata": { "orchestrator": "hatchet", "example": "true" }
+}

@@ -1,0 +1,7 @@
+# local state (mock instances, local exports)
+.machine-runner/
+bin/
+# local runs (machine-runner local with an fs export under tmp/)
+tmp/
+# goreleaser output
+dist/
