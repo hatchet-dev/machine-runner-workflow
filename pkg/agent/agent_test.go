@@ -33,6 +33,9 @@ func testPlan(t *testing.T) config.Plan {
 		Artifacts: []string{"results/*.json", "results/*.txt", "results/*.json"},
 		Export:    config.ExportConfig{Kind: config.ExportFS, FS: &config.FSExport{Dir: t.TempDir()}},
 		Metadata:  map[string]string{"sha": "abc"},
+		// the sampler only runs where /proc exists; keep the exported keys
+		// the same on every OS (the sampler has its own tests)
+		Metrics: config.MetricsConfig{Disabled: true},
 	}
 	require.NoError(t, cfg.Validate())
 	now := time.Now()
@@ -212,7 +215,7 @@ func TestRunningStepIsVisible(t *testing.T) {
 	// the first line
 	var sawCurrent, sawPartialLog bool
 	deadline := time.Now().Add(3 * time.Second)
-	for time.Now().Before(deadline) && !(sawCurrent && sawPartialLog) {
+	for time.Now().Before(deadline) && (!sawCurrent || !sawPartialLog) {
 		if m, err := ReadManifest(context.Background(), mem, plan.Prefix); err == nil && m.Current != nil && m.Current.Name == "slow" {
 			sawCurrent = true
 		}

@@ -141,6 +141,8 @@ func ec2Config() *config.RunConfig {
 		Artifacts: []string{"results/*"},
 		Export:    config.ExportConfig{Kind: config.ExportS3, S3: &config.S3Export{Bucket: "bench-results", Prefix: "runs"}},
 		Metadata:  map[string]string{"sha": "abc"},
+		// deterministic export keys on every OS (see agent tests)
+		Metrics: config.MetricsConfig{Disabled: true},
 	}
 }
 
@@ -503,6 +505,9 @@ func TestFindInstances(t *testing.T) {
 
 func TestInstanceCap(t *testing.T) {
 	h := newHarness(t)
+	h.mu.Lock()
+	h.noBoot = true // the cap is about launching, not running
+	h.mu.Unlock()
 	h.runner.MaxInstances = 2
 	h.ec2.Add("i-a", h.now, map[string]string{provider.TagManaged: "true", provider.TagRunID: "run-x"})
 	h.ec2.Add("i-b", h.now, map[string]string{provider.TagManaged: "true", provider.TagRunID: "run-y"})

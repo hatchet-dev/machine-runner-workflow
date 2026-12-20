@@ -37,6 +37,10 @@ import (
 	"github.com/hatchet-dev/machine-runner-workflow/pkg/workflows"
 )
 
+// Version is the release this binary was built from; goreleaser sets it with
+// -X main.Version={{.Version}}. Development builds report "dev".
+var Version = "dev"
+
 var (
 	flagMockAWS      bool
 	flagStateDir     string
@@ -79,7 +83,8 @@ func main() {
 	pf.IntVar(&flagMaxInstances, "max-instances", envInt("MACHINE_RUNNER_MAX_INSTANCES", runner.DefaultMaxInstances), "refuse to provision while this many managed instances are alive, across all runs; -1 removes the cap ($MACHINE_RUNNER_MAX_INSTANCES)")
 	pf.BoolVar(&flagAllowInline, "allow-inline-runners", envBool("MACHINE_RUNNER_ALLOW_INLINE_RUNNERS"), "accept run configs that carry a complete runner spec instead of a runner name (implied by the local command) ($MACHINE_RUNNER_ALLOW_INLINE_RUNNERS)")
 
-	root.AddCommand(workerCmd(), runCmd(), localCmd(), cleanupCmd(), validateCmd(), agentCmd(), otel.ReplayCmd())
+	root.Version = Version
+	root.AddCommand(workerCmd(), runCmd(), localCmd(), cleanupCmd(), validateCmd(), agentCmd(), versionCmd(), otel.ReplayCmd())
 
 	if err := root.Execute(); err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
@@ -282,7 +287,7 @@ variables) that serves the "` + workflows.DefaultRunWorkflowName + `" workflow a
 				return fmt.Errorf("creating worker: %w", err)
 			}
 
-			r.Logger.Info("worker starting", "name", workerName, "slots", slots, "mockAWS", flagMockAWS, "agentURL", r.AgentURL,
+			r.Logger.Info("worker starting", "version", Version, "name", workerName, "slots", slots, "mockAWS", flagMockAWS, "agentURL", r.AgentURL,
 				"runners", strings.Join(keys(r.RunnerSpecs), ","), "allowInlineRunners", r.AllowInlineRunners, "allowLocal", flagAllowLocal || flagMockAWS, "maxInstances", r.MaxInstances,
 				"cleanupCron", cron, "cleanupMaxAge", runner.CleanupOptions{MaxAge: maxAge}.EffectiveMaxAge())
 			return worker.StartBlocking(ctx)
@@ -513,6 +518,16 @@ profile on EC2). Cloud-init starts it on EC2; nothing needs to connect in.`,
 	cmd.Flags().StringVar(&planPath, "plan", "plan.json", "plan file the worker exported")
 	cmd.Flags().StringVar(&workDir, "work-dir", "", "directory to run steps in (default: the runner's workDir)")
 	return cmd
+}
+
+func versionCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:   "version",
+		Short: "Print the version this binary was built from",
+		Run: func(cmd *cobra.Command, args []string) {
+			fmt.Fprintln(cmd.OutOrStdout(), Version)
+		},
+	}
 }
 
 func envOr(key, def string) string {

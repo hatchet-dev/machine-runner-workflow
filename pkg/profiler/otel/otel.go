@@ -709,7 +709,7 @@ func readDelimited(r *bufio.Reader, limit int) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	if n > uint64(limit) {
+	if limit < 0 || n > uint64(limit) { //nolint:gosec // limit is checked non-negative first
 		return nil, fmt.Errorf("message of %d bytes exceeds limit %d", n, limit)
 	}
 	buf := make([]byte, n)

@@ -70,7 +70,7 @@ func (f FS) Put(_ context.Context, key string, r io.Reader, _ string) error {
 		return fmt.Errorf("fs exporter: invalid key %q", key)
 	}
 	path := filepath.Join(f.Dir, filepath.FromSlash(key))
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
 		return err
 	}
 	w, err := os.Create(path)

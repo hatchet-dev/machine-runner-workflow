@@ -176,7 +176,7 @@ func readStream(ctx context.Context, path string, sig Signal, fn func(body []byt
 	if err != nil {
 		return 0, 0, fmt.Errorf("gzip: %w", err)
 	}
-	defer zr.Close()
+	defer func() { _ = zr.Close() }()
 	br := bufio.NewReader(zr)
 	for {
 		if err := ctx.Err(); err != nil {

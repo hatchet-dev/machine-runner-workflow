@@ -245,7 +245,7 @@ func readBody(w http.ResponseWriter, r *http.Request) ([]byte, error) {
 		if err != nil {
 			return nil, fmt.Errorf("gzip: %w", err)
 		}
-		defer zr.Close()
+		defer func() { _ = zr.Close() }()
 		rd = zr
 	default:
 		return nil, fmt.Errorf("unsupported content encoding %q", enc)

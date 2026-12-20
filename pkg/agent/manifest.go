@@ -1,10 +1,10 @@
 package agent
 
 import (
-	"github.com/hatchet-dev/machine-runner-workflow/pkg/profiler"
 	"time"
 
 	"github.com/hatchet-dev/machine-runner-workflow/pkg/config"
+	"github.com/hatchet-dev/machine-runner-workflow/pkg/profiler"
 	"github.com/hatchet-dev/machine-runner-workflow/pkg/provider"
 )
 

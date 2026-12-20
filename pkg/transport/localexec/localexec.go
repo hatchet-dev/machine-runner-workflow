@@ -30,7 +30,7 @@ func New(dir string) (*Transport, error) {
 	if dir == "" {
 		return nil, errors.New("localexec: working directory is not set")
 	}
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	if err := os.MkdirAll(dir, 0o750); err != nil {
 		return nil, err
 	}
 	return &Transport{dir: dir}, nil
@@ -52,7 +52,7 @@ func (t *Transport) resolve(p string) string {
 // Run implements transport.Transport.
 func (t *Transport) Run(ctx context.Context, cmd transport.Command) (transport.Result, error) {
 	workDir := t.resolve(cmd.WorkDir)
-	if err := os.MkdirAll(workDir, 0o755); err != nil {
+	if err := os.MkdirAll(workDir, 0o750); err != nil {
 		return transport.Result{}, err
 	}
 

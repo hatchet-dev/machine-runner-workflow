@@ -215,7 +215,7 @@ func (a *Agent) run(ctx context.Context, m *Manifest) error {
 	if err != nil {
 		return err
 	}
-	defer t.Close()
+	defer func() { _ = t.Close() }()
 
 	runCtx, cancel := context.WithDeadline(ctx, a.Plan.Deadline)
 	defer cancel()
